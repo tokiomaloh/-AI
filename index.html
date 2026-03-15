@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Chat Interface</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --text-color: #ffffff;
+            --user-msg-bg: linear-gradient(90deg, #4776E6 0%, #8E54E9 100%);
+            --ai-msg-bg: rgba(255, 255, 255, 0.15);
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0f2027; 
+            background: linear-gradient(to right, #2c5364, #203a43, #0f2027);
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-color);
+        }
+        .chat-container {
+            width: 100%;
+            max-width: 900px;
+            height: 90vh;
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+        header {
+            padding: 20px;
+            border-bottom: 1px solid var(--glass-border);
+            text-align: center;
+            background: rgba(0,0,0,0.2);
+        }
+        header h1 { margin: 0; font-size: 1.5rem; font-weight: 600; letter-spacing: 1px; }
+        header p { margin: 5px 0 0; font-size: 0.85rem; opacity: 0.7; }
+        .messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            scroll-behavior: smooth;
+        }
+        .messages::-webkit-scrollbar { width: 6px; }
+        .messages::-webkit-scrollbar-track { background: transparent; }
+        .messages::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 10px; }
+        .message {
+            max-width: 80%;
+            padding: 12px 18px;
+            border-radius: 18px;
+            position: relative;
+            line-height: 1.5;
+            font-size: 0.95rem;
+            animation: fadeIn 0.3s ease-out;
+            word-wrap: break-word;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .message.human {
+            align-self: flex-end;
+            background: var(--user-msg-bg);
+            color: white;
+            border-bottom-right-radius: 4px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        .message.ai {
+            align-self: flex-start;
+            background: var(--ai-msg-bg);
+            border: 1px solid var(--glass-border);
+            border-bottom-left-radius: 4px;
+            color: #eee;
+        }
+        .message.system {
+            align-self: center;
+            background: rgba(255, 165, 0, 0.2);
+            border: 1px solid rgba(255, 165, 0, 0.4);
+            color: #ffcc80;
+            font-size: 0.8rem;
+            padding: 5px 15px;
+            border-radius: 20px;
+        }
+        .user-name {
+            font-size: 0.75rem;
+            margin-bottom: 4px;
+            opacity: 0.8;
+            font-weight: 600;
+            display: block;
+        }
+        .input-area {
+            padding: 20px;
+            background: rgba(0,0,0,0.2);
+            border-top: 1px solid var(--glass-border);
+            display: flex;
+            gap: 10px;
+            flex-direction: column;
+        }
+        .input-group {
+            display: flex;
+            gap: 10px;
+            position: relative;
+        }
+        input {
+            flex: 1;
+            padding: 15px 20px;
+            border-radius: 30px;
+            border: 1px solid var(--glass-border);
+            background: rgba(255,255,255,0.05);
+            color: white;
+            font-size: 1rem;
+            outline: none;
+            transition: 0.3s;
+        }
+        input:focus {
+            background: rgba(255,255,255,0.1);
+            border-color: rgba(255,255,255,0.5);
+            box-shadow: 0 0 15px rgba(255,255,255,0.1);
+        }
+        input::placeholder { color: rgba(255,255,255,0.4); }
+        button.send-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: none;
+            background: white;
+            color: #2c3e50;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+        button.send-btn:hover {
+            background: #e0e0e0;
+            transform: scale(1.1);
+        }
+        .commands {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+        .cmd-btn {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid var(--glass-border);
+            color: rgba(255,255,255,0.7);
+            padding: 8px 15px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .cmd-btn:hover {
+            background: rgba(255,255,255,0.2);
+            color: white;
+        }
+        @media (max-width: 600px) {
+            .chat-container { height: 100vh; border-radius: 0; border: none; }
+            .message { max-width: 90%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <header>
+            <h1> AI Assistant</h1>
+            <p>Начните с <b>"бот,"</b> для ответа ИИ</p>
+        </header>
+        
+        <div id="messages" class="messages"></div>
+        
+        <div class="input-area">
+            <div class="input-group">
+                <input type="text" id="messageInput" placeholder="Введите сообщение..." autocomplete="off">
+                <button class="send-btn" onclick="sendMessage()">➤</button>
+            </div>
+            
+            <div class="commands">
+                <button class="cmd-btn" onclick="insertPrefix()">@бот</button>
+                <button class="cmd-btn" onclick="sendCommand('/clear')">🧹 Очистить</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ... (весь HTML выше без изменений) ... -->
+
+    <script src="https://cdn.socket.io/4.5.0/socket.io.min.js"></script>
+    <script>
+        const socket = io('http://localhost:8000');
+        const box = document.getElementById('messages');
+
+        // 1. Пришло сообщение - показываем
+        socket.on('chat_message', (data) => {
+            const div = document.createElement('div');
+            div.className = `message ${data.type}`;
+            div.innerHTML = `<span class="user-name">${data.user}</span>${data.text}`;
+            box.appendChild(div);
+            box.scrollTop = box.scrollHeight;
+        });
+
+        // 2. ПРИШЕЛ ПРИКАЗ ОЧИСТИТЬ - УДАЛЯЕМ ВСЁ ПОДЧИСТУЮ
+        socket.on('force_clear_screen', () => {
+            box.innerHTML = ''; // Просто пустота. Никаких сообщений.
+        });
+
+        function sendMessage() {
+            const input = document.getElementById('messageInput');
+            if(input.value.trim()) {
+                socket.emit('chat_message', { text: input.value, user: 'Вы' });
+                input.value = '';
+            }
+        }
+        
+        // Кнопка очистки вызывает эту функцию
+        function sendCommand(cmd) {
+            socket.emit('chat_message', { text: cmd, user: 'System' });
+        }
+        
+        function insertPrefix() {
+            document.getElementById('messageInput').value = "бот, ";
+        }
+    </script>
+</body>
+</html>
